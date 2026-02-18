@@ -175,6 +175,12 @@ main
     color: var(--color-primary);
 }
 
+/* Wunschliste-Icon immer weiß (SVG nutzt currentColor) */
+.nav__wishlist,
+.nav__wishlist:hover {
+    color: var(--text-invert);
+}
+
 /* ==========================================================
    TOGGLE / CLOSE
    ========================================================== */
