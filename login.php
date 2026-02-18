@@ -39,7 +39,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
         $uname = trim($_POST['uname']);
     }
 
-    $pw = isset($_POST['pw']) ? $_POST['pw'] : '';
+    if (isset($_POST['pw']))
+    {
+        $pw = $_POST['pw'];
+    }
+    else
+    {
+        $pw = '';
+    }
+
 
     // Basic Validierung
     if ($uname === '' || $pw === '')
