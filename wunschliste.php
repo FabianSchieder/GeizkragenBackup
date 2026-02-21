@@ -24,35 +24,21 @@ if (!$conn)
 }
 ?>
 
-<?php
-$activeCategory = isset($_GET['category']) ? $_GET['category'] : 'all';
-?>
-
-<?php
-$categories = [
-        'iphone'  => ['id' => 20, 'label' => 'iPhone'],
-        'ipad'    => ['id' => 21, 'label' => 'iPad'],
-        'macbook' => ['id' => 22, 'label' => 'MacBook'],
-        'airpods' => ['id' => 23, 'label' => 'AirPods'],
-        'accessories' => ['id' => 24, 'label' => 'Accessories'],
-];
-?>
-
-
-
-
-<?php foreach ($categories as $key => $cat): ?>
-
-    <?php if ($activeCategory === 'all' || $activeCategory === $key): ?>
+    <?php
+        if (!isset($_SESSION['user_id'])) {
+        header("Location: login.php");
+        exit();
+        }
+    ?>
 
         <?php
         $stmt = $conn->prepare("
-            SELECT productID, model, description, imagePath
-            FROM products
-            WHERE categoryID = ?
+            SELECT products.productID, products.model, products.description, products.imagePath
+            FROM userFavorites INNER JOIN products ON userFavorites.productID = products.productID 
+            WHERE userID = ?
         ");
 
-        $stmt->bind_param("i", $cat['id']); // i = integer
+        $stmt->bind_param("i", $_SESSION['user_id']);
         $stmt->execute();
 
         $result = $stmt->get_result();
@@ -60,7 +46,6 @@ $categories = [
 
         <?php if ($result->num_rows > 0): ?>
             <section class="product-section">
-                <h2><?= htmlspecialchars($cat['label']) ?></h2>
 
                 <div class="product-scroll">
                     <?php while ($product = $result->fetch_assoc()): ?>
@@ -81,10 +66,6 @@ $categories = [
         <?php endif; ?>
 
         <?php $stmt->close(); ?>
-
-    <?php endif; ?>
-
-<?php endforeach; ?>
 
 
 <head>

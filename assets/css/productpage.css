@@ -125,9 +125,8 @@ S
 .shop-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 28px;   /* vorher ~18px */
 }
-
 .shop-logo {
     display: flex;
     align-items: center;
@@ -152,12 +151,13 @@ S
 }
 
 .shop-middle {
-    display: flex;              /* statt column */
+    display: flex;
     align-items: center;
-    gap: 30px;                  /* Abstand zwischen Preis / Versand / Lager */
-    color: #cbd5e1;
+    gap: 55px;      /* vorher ~35px → jetzt deutlich mehr Abstand */
     font-size: 14px;
+    color: #cbd5e1;
 }
+
 .shop-shipping {
     display: flex;
     flex-direction: column;
@@ -184,6 +184,7 @@ S
 }
 
 .shop-price {
+    margin-left: auto;
     font-size: 18px;   /* kleiner als vorher */
     font-weight: 700;
     color: #4ade80;

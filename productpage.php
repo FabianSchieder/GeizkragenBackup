@@ -70,36 +70,67 @@ $productId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
     $result = $stmt->get_result();
     $product = $result->fetch_assoc();
+
+    $alreadyInWishlist = false;
+
+    if (isset($_SESSION['user_id'])) {
+
+        $stmtCheck = mysqli_prepare(
+                $conn,
+                "SELECT 1 FROM userFavorites 
+         WHERE userID = ? AND productID = ? 
+         LIMIT 1"
+        );
+
+        if ($stmtCheck) {
+            mysqli_stmt_bind_param(
+                    $stmtCheck,
+                    "ii",
+                    $_SESSION['user_id'],
+                    $productId
+            );
+
+            mysqli_stmt_execute($stmtCheck);
+            mysqli_stmt_store_result($stmtCheck);
+
+            if (mysqli_stmt_num_rows($stmtCheck) > 0) {
+                $alreadyInWishlist = true;
+            }
+
+            mysqli_stmt_close($stmtCheck);
+        }
+    }
     ?>
 
     <?php
-    $alreadyInWishlist = null;
-
     if (
             $_SERVER['REQUEST_METHOD'] === 'POST' &&
             isset($_POST['add_wishlist']) &&
             isset($_SESSION['user_id'])
     ) {
 
-        $userId = (int)$_SESSION['user_id'];
-        $productIdPost = (int)$_POST['product_id'];
-
-        if ($productIdPost > 0 && $alreadyInWishlist == null) {
+        if (!$alreadyInWishlist) {
 
             $stmtFav = mysqli_prepare(
                     $conn,
-                    "INSERT IGNORE INTO userFavorites (productID, userID) VALUES (?, ?)"
+                    "INSERT INTO userFavorites (productID, userID) VALUES (?, ?)"
             );
 
             if ($stmtFav) {
-                mysqli_stmt_bind_param($stmtFav, 'ii', $productIdPost, $userId);
+                mysqli_stmt_bind_param(
+                        $stmtFav,
+                        'ii',
+                        $productId,
+                        $_SESSION['user_id']
+                );
+
                 mysqli_stmt_execute($stmtFav);
                 mysqli_stmt_close($stmtFav);
+
                 $alreadyInWishlist = true;
             }
         }
     }
-
     ?>
 
     <div class="product-wrapper">
@@ -222,7 +253,7 @@ $productId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
                     <div class="shop-middle">
                         <div class="shop-shipping">
-                            Versand: <?= htmlspecialchars($shop['shippingCost']) ?> €
+                            Versand: <?= htmlspecialchars($shop['shippingCost']) ?> € &nbsp &nbsp &nbsp
                             Lieferzeit: <?= htmlspecialchars($shop['shippingTime']) ?> Werktage
                         </div>
                         <div class="shop-stock <?= $shop['inStock'] ? 'in-stock' : 'out-stock' ?>">
