@@ -181,7 +181,7 @@ $productId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
     <?php
         $stmt = mysqli_prepare($conn,
-                "SELECT price, shippingCost, inStock, shops.name, shops.website 
+                "SELECT price, shippingCost, inStock, shops.name, shops.website, shops.logoPath, shops.shippingTime
                         FROM offers 
                         INNER JOIN shops ON 
                         offers.shopID = shops.shopID WHERE offers.productID = ?");
@@ -207,19 +207,39 @@ $productId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
             <?php foreach ($shopInfo as $shop): ?>
 
                 <div class="shop-line">
-                    <a href="<?= htmlspecialchars($shop['website']) ?>" target="_blank">
-                        <?= htmlspecialchars($shop['name']) ?>
-                    </a><br>
 
-                    Preis: <?= htmlspecialchars($shop['price']) ?> € <br>
-                    Versand: <?= htmlspecialchars($shop['shippingCost']) ?> € <br>
-                    Lagernd: <?= $shop['inStock'] ? "Ja" : "Nein" ?>
+                    <div class =shop-left>
+                        <div class ="shop-logo">
+                            <img src="<?= isset($shop['logoPath']) ? $shop['logoPath'] : 'assets/images/placeholder.png' ?>"
+                                 alt ="Kein Logo gefunden" >
+                        </div>
+                        <div class="shop-name">
+                            <a href="<?= htmlspecialchars($shop['website']) ?>" target="_blank">
+                                <?= htmlspecialchars($shop['name']) ?>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="shop-middle">
+                        <div class="shop-shipping">
+                            Versand: <?= htmlspecialchars($shop['shippingCost']) ?> €
+                            Lieferzeit: <?= htmlspecialchars($shop['shippingTime']) ?> Werktage
+                        </div>
+                        <div class="shop-stock <?= $shop['inStock'] ? 'in-stock' : 'out-stock' ?>">
+                            <?= $shop['inStock'] ? "Lagernd" : "Nicht lagernd" ?>
+                        </div>
+                        <div class="shop-price">
+                            Preis: <?= htmlspecialchars($shop['price']) ?> € <br>
+                        </div>
+                    </div>
                 </div>
 
             <?php endforeach; ?>
 
         <?php else: ?>
-            <p>Keine Shops bieten dieses Produkt an.</p>
+            <div class ="no-shop">
+                <p>Keine Shops bieten dieses Produkt an.</p>
+            </div>
         <?php endif; ?>
 
     </div>
